@@ -1,0 +1,80 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Core0 Attach-Halt",
+            "type": "cortex-debug",
+            "request": "attach",
+            "servertype": "external",
+            "gdbTarget": "localhost:3333",
+            "gdbPath": "/usr/bin/gdb-multiarch",
+            "debuggerArgs": [
+                "-nx",
+                "-ex", "set architecture riscv:rv32",
+                "-ex", "set remotetimeout 100",
+                "-ex", "set pagination off"
+            ],
+            "objdumpPath": "/opt/riscv/bin/riscv32-unknown-elf-objdump",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/output/demo.elf",
+            "svdFile": "${workspaceFolder}/SVD/HPM6280.svd",
+            "showDevDebugOutput": "raw",
+            "toolchainPrefix": "riscv32-unknown-elf",
+            "armToolchainPath": "/opt/riscv/bin",
+            "postAttachCommands": [
+                "monitor halt",
+                "monitor wait_halt 3000",
+                "monitor poll"
+            ],
+            "presentation": {
+                "group": "dual-core",
+                "order": 1
+            }
+        },
+        {
+            "name": "Core1 Attach-Halt",
+            "type": "cortex-debug",
+            "request": "attach",
+            "servertype": "external",
+            "gdbTarget": "localhost:3334",
+            "gdbPath": "/usr/bin/gdb-multiarch",
+            "debuggerArgs": [
+                "-nx",
+                "-ex", "set architecture riscv:rv32",
+                "-ex", "set remotetimeout 100",
+                "-ex", "set pagination off"
+            ],
+            "objdumpPath": "/opt/riscv/bin/riscv32-unknown-elf-objdump",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/core1_output/demo.elf",
+            "svdFile": "${workspaceFolder}/SVD/HPM6280.svd",
+            "showDevDebugOutput": "raw",
+            "toolchainPrefix": "riscv32-unknown-elf",
+            "armToolchainPath": "/opt/riscv/bin",
+            "postAttachCommands": [
+                "monitor halt",
+                "monitor wait_halt 3000",
+                "monitor poll"
+            ],
+            "presentation": {
+                "group": "dual-core",
+                "order": 2
+            }
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Dual-Core Debug",
+            "configurations": [
+                "Core0 Attach-Halt",
+                "Core1 Attach-Halt"
+            ],
+            "preLaunchTask": "Flash + Start OpenOCD Server",
+            "stopAll": true,
+            "presentation": {
+                "group": "dual-core",
+                "order": 0
+            }
+        }
+    ]
+}

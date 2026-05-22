@@ -1,0 +1,22 @@
+{
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+    "cmake.generator": "Unix Makefiles",
+    "cmake.configureSettings": {
+        "CMAKE_BUILD_TYPE": "Debug"
+    },
+    "files.associations": {
+        "*.ld": "linker-script",
+        "*.s": "assembly",
+        "hpm_*.h": "c"
+    },
+    "C_Cpp.default.compilerPath": "/opt/riscv/bin/riscv32-unknown-elf-gcc",
+    "C_Cpp.default.intelliSenseMode": "gcc-riscv",
+    "C_Cpp.default.defines": [
+        "DEBUG",
+        "HPM6280"
+    ],
+    "C_Cpp.default.includePath": [
+        "Core/Inc",
+        "${workspaceFolder}/build"
+    ]
+}

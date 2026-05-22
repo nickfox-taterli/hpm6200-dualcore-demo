@@ -1,0 +1,65 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "cmake",
+            "args": ["--build", "build", "-j"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Flash (SPI Flash)",
+            "type": "shell",
+            "command": "/usr/local/bin/openocd",
+            "args": [
+                "-f", "${workspaceFolder}/openocd_flash.cfg",
+                "-c", "init; reset halt; wait_halt 3000; init_clock; flash probe 0; flash write_image erase ${workspaceFolder}/build/output/demo.elf; verify_image ${workspaceFolder}/build/output/demo.elf; flash write_image erase ${workspaceFolder}/build/core1_output/demo.elf; verify_image ${workspaceFolder}/build/core1_output/demo.elf; reset_soc; sleep 500; shutdown"
+            ],
+            "problemMatcher": [],
+            "dependsOn": "Build"
+        },
+        {
+            "label": "Start OpenOCD (Dual Core)",
+            "type": "shell",
+            "command": "/usr/local/bin/openocd",
+            "args": [
+                "-f", "${workspaceFolder}/openocd.cfg"
+            ],
+            "options": { "cwd": "${workspaceFolder}" },
+            "isBackground": true,
+            "problemMatcher": [
+                {
+                    "owner": "custom",
+                    "pattern": {
+                        "regexp": "^(.*)$",
+                        "file": 1,
+                        "message": 1
+                    },
+                    "background": {
+                        "activeOnStart": true,
+                        "beginsPattern": "Open On-Chip Debugger",
+                        "endsPattern": "Listening on port [0-9]+ for gdb connections"
+                    }
+                }
+            ],
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": false,
+                "clear": true
+            }
+        },
+        {
+            "label": "Flash + Start OpenOCD Server",
+            "type": "shell",
+            "dependsOn": ["Flash (SPI Flash)", "Start OpenOCD (Dual Core)"],
+            "problemMatcher": [],
+            "dependsOrder": "sequence"
+        }
+    ]
+}
